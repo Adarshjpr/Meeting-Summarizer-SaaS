@@ -10,6 +10,7 @@ const port = 3008;
 const authRoute = require("./routes/authRoutes");
 const protectRouted = require("./middleware/authMiddleware");
    const upload = require('./middleware/uploadMiddleware')
+const transcribeRoute = require("./routes/transcribeRoutes");
 
 // Middleware to parse JSON (useful for POST requests)
 app.use(express.json());
@@ -29,6 +30,11 @@ app.get("/profile", protectRouted, (req, res) => {
     user: req.user,
   });
 });
+
+// real 
+
+app.use("/api", transcribeRoute);
+
 
 
 // =======   TEST  ======
