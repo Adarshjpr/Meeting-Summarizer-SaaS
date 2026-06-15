@@ -4,7 +4,7 @@
 //  audio file lo or deepgram ko de do 
 
 const Busboy = require("busboy");
-
+const Transcription = require("../model/transcription"); 
 const transcribeAudio = async (req, res) => {
 
     console.log(req.headers)
@@ -66,17 +66,21 @@ const transcribeAudio = async (req, res) => {
           );
 
           const data = await response.json();
-
+   const transcriptText =
+            data?.results?.channels?.[0]?.alternatives?.[0]?.transcript || "";
           console.log("Deepgram API Response:", data);
 //   Deepgram API se response milne ke baad, hum us response me se transcript nikal kar client ko bhejte hain.
 // Deepgram API ke response me transcript usually nested structure me hota hai, isliye hum usme se transcript ko access karne ke liye proper path use karte hain.
+  const saved = await Transcription.create({
+            userId: req.user.id,       // Reference — sirf _id store ho raha hai
+            transcript: transcriptText,
+            fileName: info.filename,
+          });
 
           return res.status(200).json({
             success: true,
-            transcript:
-              data?.results?.channels?.[0]?.alternatives?.[0]
-                ?.transcript || "",
-            deepgramResponse: data,
+            transcript:transcriptText ,
+             savedId: saved._id,
           });
         } catch (error) {
           return res.status(500).json({
